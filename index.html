@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angel Rios | Applied Mathematics &middot; Bayesian Modeling &middot; Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0e;
+  --bg-card: #141418;
+  --bg-card-hover: #1a1a20;
+  --border: #2a2a32;
+  --border-accent: #3d5afe;
+  --text: #e8e6e3;
+  --text-muted: #9a9a9a;
+  --text-dim: #6a6a6a;
+  --accent: #5c7cfa;
+  --accent-bright: #748ffc;
+  --accent-glow: rgba(92, 124, 250, 0.08);
+  --green: #51cf66;
+  --orange: #ff922b;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --sans: 'DM Sans', -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', 'Fira Code', monospace;
+  --max-w: 740px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 15.5px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--accent); color: #fff; }
+
+/* ---- NAV ---- */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(12, 12, 14, 0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+nav .nav-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+
+nav .logo {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: 0.5px;
+}
+
+nav .logo span { color: var(--accent); }
+
+nav .nav-links { display: flex; gap: 28px; }
+
+nav .nav-links a {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  letter-spacing: 0.4px;
+  transition: color var(--transition);
+  text-transform: uppercase;
+}
+
+nav .nav-links a:hover,
+nav .nav-links a.active { color: var(--accent-bright); }
+
+/* ---- LAYOUT ---- */
+main {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+section {
+  display: none;
+  padding-top: 96px;
+  min-height: 100vh;
+  animation: fadeIn 0.4s ease;
+}
+
+section.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- HERO ---- */
+.hero { padding-top: 140px; padding-bottom: 80px; }
+
+.hero-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 6vw, 52px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+  margin-bottom: 24px;
+}
+
+.hero h1 .accent { color: var(--accent-bright); }
+
+.hero-sub {
+  font-size: 17px;
+  color: var(--text-muted);
+  line-height: 1.75;
+  max-width: 580px;
+  margin-bottom: 40px;
+}
+
+.hero-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+.hero-links a {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition: all var(--transition);
+  letter-spacing: 0.3px;
+}
+
+.hero-links a:hover {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent-bright);
+}
+
+.hero-links a.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.hero-links a.primary:hover {
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+}
+
+/* ---- STATS ROW ---- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 48px 0 0;
+}
+
+.stat {
+  background: var(--bg-card);
+  padding: 24px;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+/* ---- SECTION HEADERS ---- */
+.section-label {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 12px;
+  line-height: 1.25;
+}
+
+.section-desc {
+  color: var(--text-muted);
+  font-size: 15.5px;
+  margin-bottom: 40px;
+  max-width: 560px;
+  line-height: 1.7;
+}
+
+/* ---- PROJECT CARDS ---- */
+.project-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  padding: 36px;
+  margin-bottom: 28px;
+  transition: all var(--transition);
+}
+
+.project-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-card-hover);
+  box-shadow: 0 0 40px rgba(92, 124, 250, 0.04);
+}
+
+.project-card .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.project-card h3 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.project-card .date {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  padding-top: 6px;
+}
+
+.project-card .summary {
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  line-height: 1.75;
+}
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+
+.tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent-bright);
+  background: var(--accent-glow);
+  border: 1px solid rgba(92, 124, 250, 0.15);
+  padding: 4px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+}
+
+.tag.green {
+  color: var(--green);
+  background: rgba(81, 207, 102, 0.06);
+  border-color: rgba(81, 207, 102, 0.15);
+}
+
+.tag.orange {
+  color: var(--orange);
+  background: rgba(255, 146, 43, 0.06);
+  border-color: rgba(255, 146, 43, 0.15);
+}
+
+/* ---- WRITEUP ---- */
+.writeup { margin-top: 24px; }
+
+.writeup h4 {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+  margin-top: 28px;
+}
+
+.writeup h4:first-child { margin-top: 0; }
+
+.writeup p {
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  line-height: 1.8;
+}
+
+.writeup code {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: rgba(255,255,255,0.04);
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: var(--accent-bright);
+}
+
+.writeup ul {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 14px;
+}
+
+.writeup ul li {
+  color: var(--text-muted);
+  padding-left: 18px;
+  position: relative;
+  margin-bottom: 6px;
+  line-height: 1.7;
+}
+
+.writeup ul li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-bright);
+  text-decoration: none;
+  padding: 8px 16px;
+  border: 1px solid rgba(92, 124, 250, 0.25);
+  border-radius: 6px;
+  transition: all var(--transition);
+  margin-top: 8px;
+}
+
+.github-link:hover {
+  background: var(--accent-glow);
+  border-color: var(--accent);
+}
+
+.github-link svg { width: 16px; height: 16px; fill: currentColor; }
+
+/* ---- POSTER ---- */
+.poster-container {
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.poster-img {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: all var(--transition);
+}
+
+.poster-img:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 30px rgba(92, 124, 250, 0.08);
+}
+
+.poster-caption {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 8px;
+  letter-spacing: 0.5px;
+}
+
+/* ---- LIGHTBOX ---- */
+.lightbox {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  padding: 40px;
+}
+
+.lightbox.open { display: flex; }
+
+.lightbox img {
+  max-width: 95%;
+  max-height: 90vh;
+  border-radius: 8px;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 28px;
+  font-size: 36px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--transition);
+  z-index: 1001;
+}
+
+.lightbox-close:hover { color: #fff; }
+
+/* ---- ABOUT ---- */
+.about-content { max-width: 640px; }
+
+.about-content p {
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  line-height: 1.85;
+  font-size: 15.5px;
+}
+
+.about-content p strong { color: var(--text); font-weight: 600; }
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 36px 0;
+}
+
+.skill-block {
+  background: var(--bg-card);
+  padding: 24px;
+}
+
+.skill-block h4 {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+.skill-block p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* ---- AWARDS ---- */
+.award-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.award-row:last-child { border-bottom: none; }
+
+.award-year {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-dim);
+  min-width: 50px;
+}
+
+.award-text { color: var(--text-muted); font-size: 15px; }
+.award-text strong { color: var(--text); }
+
+/* ---- CONTACT ---- */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.contact-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  padding: 28px;
+  text-decoration: none;
+  transition: all var(--transition);
+}
+
+.contact-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-card-hover);
+}
+
+.contact-card .c-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.contact-card .c-value {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ---- FOOTER ---- */
+footer {
+  max-width: var(--max-w);
+  margin: 80px auto 0;
+  padding: 32px 24px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+footer p {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.3px;
+}
+
+/* ---- MOBILE ---- */
+@media (max-width: 640px) {
+  .stats { grid-template-columns: 1fr; }
+  .skills-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .hero { padding-top: 110px; }
+  .project-card { padding: 24px; }
+  nav .nav-links { gap: 16px; }
+  nav .nav-links a { font-size: 11px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#home" class="logo" onclick="showSection('home')"><span>A</span>R</a>
+    <div class="nav-links">
+      <a href="#home" onclick="showSection('home')" class="active" id="nav-home">Home</a>
+      <a href="#projects" onclick="showSection('projects')" id="nav-projects">Projects</a>
+      <a href="#about" onclick="showSection('about')" id="nav-about">About</a>
+      <a href="#contact" onclick="showSection('contact')" id="nav-contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ==================== HOME ==================== -->
+<main>
+<section id="home" class="active">
+  <div class="hero">
+    <div class="hero-label">Applied Mathematics &middot; Bayesian Modeling &middot; Python</div>
+    <h1>Angel <span class="accent">Rios</span></h1>
+    <p class="hero-sub">
+      I build quantitative models from raw data. Posterior distributions, not point estimates. 
+      Rigorous frameworks for messy, real-world problems.
+    </p>
+    <div class="hero-links">
+      <a href="#projects" class="primary" onclick="showSection('projects')">View Projects</a>
+      <a href="https://github.com/arios37" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/angeljrios/" target="_blank">LinkedIn</a>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">700K+</div>
+        <div class="stat-label">Pitches Modeled</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">553</div>
+        <div class="stat-label">Formulas Validated</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">B.S.</div>
+        <div class="stat-label">Applied Mathematics</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PROJECTS ==================== -->
+<section id="projects">
+  <div class="section-label">Research &amp; Projects</div>
+  <div class="section-title">What I've Built</div>
+  <div class="section-desc">
+    Each project follows the same principle: take a real problem, build a rigorous quantitative framework, and validate every step.
+  </div>
+
+  <!-- PROJECT 1: Bayesian Pitch Model -->
+  <div class="project-card">
+    <div class="card-header">
+      <h3>Bayesian Hierarchical Pitch Model</h3>
+      <span class="date">Feb 2026 &ndash; Mar 2026</span>
+    </div>
+    <p class="summary">
+      A Bayesian hierarchical regression estimating the expected run value of every pitch thrown in the 2025 MLB season using Statcast tracking data. Full posterior distributions with calibrated uncertainty for 700K+ pitches.
+    </p>
+    <div class="tag-row">
+      <span class="tag">PyMC</span>
+      <span class="tag">ArviZ</span>
+      <span class="tag">pybaseball</span>
+      <span class="tag">scikit-learn</span>
+      <span class="tag green">Bayesian Inference</span>
+      <span class="tag green">MCMC</span>
+      <span class="tag orange">Baseball Analytics</span>
+    </div>
+
+    <div class="writeup">
+      <h4>The Problem</h4>
+      <p>
+        MLB has roughly 800 pitchers in a season. Some throw 3,000+ pitches. Some throw 50. If you estimate each pitcher's run value independently, you overfit on small samples and miss the signal on large ones. Raw averages treat a 50-pitch sample with the same confidence as a 3,000-pitch sample. That's wrong.
+      </p>
+
+      <h4>The Approach</h4>
+      <p>
+        Bayesian hierarchical modeling solves this by borrowing strength across the population. Every pitcher gets their own intercept, but those intercepts are drawn from a shared distribution. High-volume pitchers stay near their raw estimates. Low-volume pitchers get pulled toward the league mean. The model learns how much to trust each sample.
+      </p>
+      <p>
+        I built a four-stage pipeline: extract 700K+ pitches from Baseball Savant via <code>pybaseball</code>, engineer features (platoon splits, count leverage, stuff composite, location zones, base state), fit a PyMC hierarchical regression with pitcher random intercepts and NUTS sampling, then validate with full MCMC diagnostics.
+      </p>
+
+      <h4>Key Technical Decisions</h4>
+      <ul>
+        <li><strong>Non-centered parameterization</strong> for clean MCMC geometry. The centered version creates a funnel that the sampler struggles to navigate.</li>
+        <li><strong>Weakly informative priors</strong> (Normal(0, 0.1) for fixed effects, HalfNormal(0.05) for between-pitcher variance) that regularize without dominating the likelihood.</li>
+        <li><strong>94% HDI</strong> instead of 95% CI. The highest density interval is a more natural Bayesian summary and 94% is the ArviZ default for a reason.</li>
+        <li><strong>Stuff composite</strong> engineered as z-scored velocity + movement within pitch type, so a 95 mph fastball with elite vertical break is comparable across eras.</li>
+      </ul>
+
+      <h4>Results</h4>
+      <p>
+        All chains converged (R-hat &lt; 1.01, zero divergences, ESS &gt; 400). Posterior predictive checks confirmed the model captures the data-generating process. Shrinkage plots show partial pooling working exactly as expected. I benchmarked against three ML baselines (Linear Regression, Random Forest, Gradient Boosting) and delivered a deep-dive on the 2026 LA Dodgers rotation with pitch location heatmaps and movement profiles.
+      </p>
+      <p>
+        The full codebase runs through a 42-test pytest suite with ruff linting and GitHub Actions CI across Python 3.10 and 3.11.
+      </p>
+
+      <a href="https://github.com/arios37/statcast-bayesian-pitch-model" target="_blank" class="github-link">
+        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        View Repository
+      </a>
+    </div>
+  </div>
+
+  <!-- PROJECT 2: HOOD Financial Pipeline -->
+  <div class="project-card">
+    <div class="card-header">
+      <h3>HOOD Financial Pipeline</h3>
+      <span class="date">Jan 2026 &ndash; Feb 2026</span>
+    </div>
+    <p class="summary">
+      An automated SEC EDGAR pipeline that extracts live XBRL filings, transforms raw financial data, and generates a formula-driven 7-sheet Excel model with three-statement integration, DCF valuation, and sensitivity analysis.
+    </p>
+    <div class="tag-row">
+      <span class="tag">Python</span>
+      <span class="tag">pandas</span>
+      <span class="tag">openpyxl</span>
+      <span class="tag">SEC EDGAR</span>
+      <span class="tag green">Financial Modeling</span>
+      <span class="tag green">DCF Valuation</span>
+    </div>
+
+    <div class="writeup">
+      <h4>The Problem</h4>
+      <p>
+        Building a financial model from SEC filings is tedious, error-prone, and done manually by thousands of analysts every quarter. I wanted to automate the entire pipeline: from raw XBRL data on EDGAR to a fully integrated three-statement model with forecasting and valuation.
+      </p>
+
+      <h4>The Approach</h4>
+      <p>
+        The pipeline pulls live filings for Robinhood Markets (HOOD), parses XBRL tags into structured data, and generates a 7-sheet Excel workbook with income statement, balance sheet, cash flow statement, COGS/gross profit modeling, operating leverage assumptions, NOL tax ramp scheduling, a draw-only revolver, and DCF valuation using Gordon Growth with mid-year convention.
+      </p>
+      <p>
+        I then ran a full audit cycle: identified and fixed 17 findings across 4 priority tiers, validated 553 formulas, and built a SOX-style audit package with an 18-control matrix, testing workpapers (15/15 pass), and GAAP financial statements with flux analysis.
+      </p>
+
+      <h4>Key Technical Decisions</h4>
+      <ul>
+        <li><strong>Three sensitivity tables</strong> isolating crypto volume, interest rate, and cost structure scenarios across segmented revenue forecasts.</li>
+        <li><strong>Formula-driven architecture</strong> so every cell traces back to source data or assumptions. No hardcoded numbers in output cells.</li>
+        <li><strong>CI/CD enforcement</strong> via ruff, mypy, and pytest on every commit through GitHub Actions.</li>
+      </ul>
+
+      <a href="https://github.com/arios37/hood-river-capital" target="_blank" class="github-link">
+        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        View Repository
+      </a>
+    </div>
+  </div>
+
+  <!-- PROJECT 3: Vaccine Hesitancy -->
+  <div class="project-card">
+    <div class="card-header">
+      <h3>Geospatial Analysis of Vaccine Hesitancy</h3>
+      <span class="date">Sep 2023 &ndash; Dec 2023</span>
+    </div>
+    <p class="summary">
+      Spatial statistical analysis of vaccination patterns across 128 schools and 107 census tracts in Ventura County, integrating school records, census data, and geographic shapefiles.
+    </p>
+    <div class="tag-row">
+      <span class="tag">R</span>
+      <span class="tag">sf</span>
+      <span class="tag">spdep</span>
+      <span class="tag">Shiny</span>
+      <span class="tag">leaflet</span>
+      <span class="tag green">Spatial Statistics</span>
+      <span class="tag orange">Public Health</span>
+    </div>
+
+    <div class="writeup">
+      <h4>The Approach</h4>
+      <p>
+        Implemented Geographically Weighted Poisson Regression and spatial statistical methods (Moran's I, cluster analysis) to identify how socioeconomic factors correlate with vaccine hesitancy across demographic groups. Built interactive dashboards with leaflet, tmap, and Shiny for exploratory visualization.
+      </p>
+
+      <a href="Vaccine_Hesitancy_Research_Paper.pdf" target="_blank" class="github-link">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 1A1.5 1.5 0 002 2.5v11A1.5 1.5 0 003.5 15h9a1.5 1.5 0 001.5-1.5v-8L9.5 1H3.5zM3 2.5a.5.5 0 01.5-.5H9v3.5A1.5 1.5 0 0010.5 7H13v6.5a.5.5 0 01-.5.5h-9a.5.5 0 01-.5-.5v-11zM10 2.207L12.293 4.5H10.5a.5.5 0 01-.5-.5V2.207zM5 8.5a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5zm0 2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5z"/></svg>
+        View Research Paper (PDF)
+      </a>
+    </div>
+  </div>
+
+  <!-- PROJECT 4: Diffusion Models -->
+  <div class="project-card">
+    <div class="card-header">
+      <h3>Non-local Diffusion Models in Economic Processes</h3>
+      <span class="date">Jan 2024 &ndash; May 2024</span>
+    </div>
+    <p class="summary">
+      Research on stochastic diffusion models applied to options pricing (regime-switching jump diffusion) and volatility forecasting using Markov-switching dynamics and Poisson jump processes.
+    </p>
+    <div class="tag-row">
+      <span class="tag">Stochastic Processes</span>
+      <span class="tag">Options Pricing</span>
+      <span class="tag green">1st Place CSUCI Research Convention</span>
+    </div>
+
+    <div class="writeup">
+      <h4>The Approach</h4>
+      <p>
+        Explored applications of non-local diffusion operators to financial risk management and innovation diffusion. Presented findings at the CSUCI Student Research Convention and won 1st Place for the work's application of advanced mathematical frameworks to real economic modeling problems.
+      </p>
+
+      <h4>Research Poster</h4>
+      <div class="poster-container">
+        <img
+          src="NonLocal_Diffusion_Poster.PNG"
+          alt="Non-local Diffusion in Economic Processes research poster"
+          class="poster-img"
+          onclick="openLightbox(this.src)"
+        />
+        <p class="poster-caption">Click to enlarge</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Lightbox overlay -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">&times;</span>
+  <img id="lightbox-img" src="" alt="Enlarged poster" />
+</div>
+
+<!-- ==================== ABOUT ==================== -->
+<section id="about">
+  <div class="section-label">About</div>
+  <div class="section-title">Background</div>
+
+  <div class="about-content">
+    <p>
+      I build quantitative models from raw data. My recent work includes a Bayesian hierarchical regression estimating the expected run value of every pitch in the 2025 MLB season. That project processes 700K+ pitches through a full pipeline from Statcast extraction to PyMC inference with posterior distributions, not point estimates. Before that, I built an automated SEC EDGAR pipeline in Python that pulls live XBRL filings and generates a formula-driven three-statement financial model with DCF valuation and sensitivity analysis.
+    </p>
+    <p>
+      My foundation is applied mathematics: probability, real analysis, differential equations, scientific computing. I've applied stochastic diffusion models to options pricing, implemented geographically weighted regression on spatial public health data, and competed in the Putnam Mathematical Competition. The thread across all of it is the same. Take messy, real-world problems and build rigorous frameworks that produce trustworthy answers.
+    </p>
+    <p>
+      I also bring 4+ years of operations leadership at Costco, where I supervised 50+ associates and made daily decisions from sales velocity data, inventory signals, and demand patterns. That experience taught me something quantitative training alone doesn't: how to translate analytical output into action under real constraints, with real people, on a real clock.
+    </p>
+    <p>
+      Open to roles in quantitative analysis, FP&A, business operations, and data analytics where modeling, forecasting, and analytical reasoning drive decisions that matter.
+    </p>
+  </div>
+
+  <div class="skills-grid">
+    <div class="skill-block">
+      <h4>Probabilistic Programming</h4>
+      <p>PyMC, ArviZ, NUTS/MCMC, Bayesian Hierarchical Models, Posterior Predictive Checks, Uncertainty Quantification</p>
+    </div>
+    <div class="skill-block">
+      <h4>ML &amp; Statistics</h4>
+      <p>scikit-learn, Cross-Validation, Random Forest, Gradient Boosting, Spatial Statistics, Regression, Feature Engineering</p>
+    </div>
+    <div class="skill-block">
+      <h4>Programming &amp; Tools</h4>
+      <p>Python, R, SQL, Git/GitHub, GitHub Actions CI/CD, Tableau, Linux/CLI, Excel/VBA</p>
+    </div>
+    <div class="skill-block">
+      <h4>Domain Knowledge</h4>
+      <p>Financial Modeling, DCF Valuation, Statcast/Baseball Savant, Sensitivity Analysis, Three-Statement Models</p>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:48px">Awards</div>
+  <div class="award-row">
+    <span class="award-year">2024</span>
+    <span class="award-text"><strong>1st Place</strong> &ndash; CSUCI Student Research Convention</span>
+  </div>
+  <div class="award-row">
+    <span class="award-year">2023-24</span>
+    <span class="award-text"><strong>Putnam Mathematical Competition</strong> &ndash; Participant</span>
+  </div>
+  <div class="award-row">
+    <span class="award-year">2023</span>
+    <span class="award-text"><strong>Employee of the Month</strong> &ndash; Costco Wholesale</span>
+  </div>
+  <div class="award-row">
+    <span class="award-year">2025</span>
+    <span class="award-text"><strong>B.S. Applied Mathematics</strong> &ndash; California State University Channel Islands</span>
+  </div>
+</section>
+
+<!-- ==================== CONTACT ==================== -->
+<section id="contact">
+  <div class="section-label">Contact</div>
+  <div class="section-title">Get in Touch</div>
+  <div class="section-desc">
+    I'm currently open to new opportunities. If you'd like to talk about a role, a project, or just want to connect, reach out through any of the channels below.
+  </div>
+
+  <div class="contact-grid">
+    <a href="mailto:ariosjr@outlook.com" class="contact-card">
+      <div class="c-label">Email</div>
+      <div class="c-value">ariosjr@outlook.com</div>
+    </a>
+    <a href="https://github.com/arios37" target="_blank" class="contact-card">
+      <div class="c-label">GitHub</div>
+      <div class="c-value">github.com/arios37</div>
+    </a>
+    <a href="https://www.linkedin.com/in/angeljrios/" target="_blank" class="contact-card">
+      <div class="c-label">LinkedIn</div>
+      <div class="c-value">linkedin.com/in/angeljrios</div>
+    </a>
+    <a href="tel:8189358804" class="contact-card">
+      <div class="c-label">Phone</div>
+      <div class="c-value">(818) 935-8804</div>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>&copy; 2026 Angel Rios. Built with intention.</p>
+</footer>
+
+<script>
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+function showSection(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Handle hash on load
+window.addEventListener('load', () => {
+  const hash = window.location.hash.replace('#', '');
+  if (hash && document.getElementById(hash)) {
+    showSection(hash);
+  }
+});
+</script>
+</body>
+</html>
