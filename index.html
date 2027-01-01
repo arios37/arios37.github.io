@@ -609,8 +609,7 @@ footer p {
     <div class="hero-label">Applied Mathematics &middot; Bayesian Modeling &middot; Python</div>
     <h1>Angel <span class="accent">Rios</span></h1>
     <p class="hero-sub">
-      I build quantitative models from raw data. Posterior distributions, not point estimates. 
-      Rigorous frameworks for messy, real-world problems.
+      I build quantitative models from raw data, and I check whether they hold up.
     </p>
     <div class="hero-links">
       <a href="#projects" class="primary" onclick="showSection('projects')">View Projects</a>
@@ -639,17 +638,17 @@ footer p {
   <div class="section-label">Research &amp; Projects</div>
   <div class="section-title">What I've Built</div>
   <div class="section-desc">
-    Each project follows the same principle: take a real problem, build a rigorous quantitative framework, and validate every step.
+    Two models I built and check with tests, and two university research projects.
   </div>
 
   <!-- PROJECT 1: Bayesian Pitch Model -->
   <div class="project-card">
     <div class="card-header">
       <h3>Bayesian Hierarchical Pitch Model</h3>
-      <span class="date">Feb 2026 &ndash; Mar 2026</span>
+      <span class="date">2026</span>
     </div>
     <p class="summary">
-      How much do MLB pitchers really differ? A hierarchical model on 709,144 Statcast pitches from 2025 that works out how much of each pitcher's run value to believe. There is a live app to look up any pitcher.
+      How much do MLB pitchers really differ? A hierarchical model on 709,144 Statcast pitches from 2025 that works out how much of each pitcher's run value to believe. <a href="https://arios37.github.io/statcast-bayesian-pitch-model/" target="_blank">Look up any pitcher in the live app.</a>
     </p>
     <div class="tag-row">
       <span class="tag">PyMC</span>
@@ -697,7 +696,7 @@ footer p {
   <div class="project-card">
     <div class="card-header">
       <h3>HOOD Financial Pipeline</h3>
-      <span class="date">Jan 2026 &ndash; Feb 2026</span>
+      <span class="date">2026</span>
     </div>
     <p class="summary">
       A Python pipeline that turns Robinhood's SEC filings into a seven-sheet Excel model: three linked statements, a DCF, exit multiples and sensitivity tables. Every forecast cell is a live formula.
@@ -714,7 +713,7 @@ footer p {
     <div class="writeup">
       <h4>The Problem</h4>
       <p>
-        Building a financial model from SEC filings is tedious, error-prone, and done manually by thousands of analysts every quarter. I wanted to automate the entire pipeline: from raw XBRL data on EDGAR to a fully integrated three-statement model with forecasting and valuation.
+        Building a financial model from SEC filings is tedious and error-prone when you do it by hand. I wanted to automate the entire pipeline: from raw XBRL data on EDGAR to a fully integrated three-statement model with forecasting and valuation.
       </p>
 
       <h4>The Approach</h4>
@@ -725,8 +724,8 @@ footer p {
       <h4>Results</h4>
       <ul>
         <li><strong>The base case DCF is $54.19 a share</strong> at year-end 2025, when the stock closed at $113.10. The bear case is $26.78 and the bull case is $96.45.</li>
-        <li><strong>Terminal value is 75% of it.</strong> Across 10% to 14% WACC and 2% to 4% growth, the answer runs from $42.34 to $77.82.</li>
-        <li><strong>The base case is running ahead of 2026 so far.</strong> The README shows it line by line against the first nine months.</li>
+        <li><strong>Terminal value is 75% of enterprise value.</strong> Across 10% to 14% WACC and 2% to 4% growth, the value per share runs from $42.34 to $77.82.</li>
+        <li><strong>So far, 2026 is coming in below my base case</strong> on revenue and costs. The README shows it line by line for the first nine months.</li>
       </ul>
 
       <h4>Key Technical Decisions</h4>
@@ -755,7 +754,6 @@ footer p {
     <div class="tag-row">
       <span class="tag">R</span>
       <span class="tag">sf</span>
-      <span class="tag">spdep</span>
       <span class="tag">Shiny</span>
       <span class="tag">leaflet</span>
       <span class="tag green">Spatial Statistics</span>
@@ -765,7 +763,7 @@ footer p {
     <div class="writeup">
       <h4>The Approach</h4>
       <p>
-        We mapped vaccination rates by school, looked for clusters of unvaccinated kids, and ran a regression on each census variable one at a time. The average rate was 97.55%. Tracts with more bachelor's and doctoral degrees had more unvaccinated kindergartners. Income showed no clear link.
+        We mapped vaccination rates by school, looked for clusters of unvaccinated kids, and ran a regression on each census variable one at a time. 97.55% of the students were vaccinated. Tracts with more doctoral degrees had more unvaccinated kindergartners.
       </p>
 
       <a href="Vaccine_Hesitancy_Research_Paper.pdf" target="_blank" class="github-link">
@@ -782,7 +780,7 @@ footer p {
       <span class="date">Jan 2024 &ndash; May 2024</span>
     </div>
     <p class="summary">
-      How non-local diffusion shows up in economics, through two published models: technology spreading between economies, and option pricing when markets jump and switch regimes.
+      Two published models compared. One is local, with technology spreading between economies. The other is non-local, pricing options when markets jump and switch regimes.
     </p>
     <div class="tag-row">
       <span class="tag">Stochastic Processes</span>
@@ -826,7 +824,7 @@ footer p {
       I build quantitative models from raw data. My recent work includes a Bayesian hierarchical model of 709,144 MLB pitches that works out how much of each pitcher's results to believe. Before that, I built a Python pipeline that turns Robinhood's SEC filings into a three-statement Excel model with a DCF and sensitivity analysis.
     </p>
     <p>
-      My foundation is applied mathematics: probability, real analysis, differential equations, scientific computing. I've studied regime-switching jump diffusion for option pricing, mapped vaccination rates across a county with census data, and competed in the Putnam Mathematical Competition. The thread across all of it is the same. Take messy, real-world problems and build rigorous frameworks that produce trustworthy answers.
+      My foundation is applied mathematics: probability, real analysis, differential equations, scientific computing. I've studied regime-switching jump diffusion for option pricing, mapped vaccination rates across a county with census data, and competed in the Putnam Mathematical Competition.
     </p>
     <p>
       I also bring 4+ years of operations leadership at Costco, where I supervised 50+ associates and made daily decisions from sales velocity data, inventory signals, and demand patterns. That experience taught me something quantitative training alone doesn't: how to translate analytical output into action under real constraints, with real people, on a real clock.
