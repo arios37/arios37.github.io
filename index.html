@@ -623,8 +623,8 @@ footer p {
         <div class="stat-label">Pitches Modeled</div>
       </div>
       <div class="stat">
-        <div class="stat-value">553</div>
-        <div class="stat-label">Formulas Validated</div>
+        <div class="stat-value">682</div>
+        <div class="stat-label">Formulas, Every Result Checked</div>
       </div>
       <div class="stat">
         <div class="stat-value">B.S.</div>
@@ -649,7 +649,7 @@ footer p {
       <span class="date">Feb 2026 &ndash; Mar 2026</span>
     </div>
     <p class="summary">
-      A Bayesian hierarchical regression estimating the expected run value of every pitch thrown in the 2025 MLB season using Statcast tracking data. Full posterior distributions with calibrated uncertainty for 700K+ pitches.
+      How much do MLB pitchers really differ? A hierarchical model on 709,144 Statcast pitches from 2025 that works out how much of each pitcher's run value to believe. There is a live app to look up any pitcher.
     </p>
     <div class="tag-row">
       <span class="tag">PyMC</span>
@@ -672,23 +672,18 @@ footer p {
         Bayesian hierarchical modeling solves this by borrowing strength across the population. Every pitcher gets their own intercept, but those intercepts are drawn from a shared distribution. High-volume pitchers stay near their raw estimates. Low-volume pitchers get pulled toward the league mean. The model learns how much to trust each sample.
       </p>
       <p>
-        I built a four-stage pipeline: extract 700K+ pitches from Baseball Savant via <code>pybaseball</code>, engineer features (platoon splits, count leverage, stuff composite, location zones, base state), fit a PyMC hierarchical regression with pitcher random intercepts and NUTS sampling, then validate with full MCMC diagnostics.
+        With a Normal model, a pitcher's pitch count and average carry all the information. So the full season fits in closed form, with one integral left for a grid. I also built a pitch-level regression in PyMC on 50,000 pitches with velocity, movement, location, count and platoon side.
       </p>
-
-      <h4>Key Technical Decisions</h4>
-      <ul>
-        <li><strong>Non-centered parameterization</strong> for clean MCMC geometry. The centered version creates a funnel that the sampler struggles to navigate.</li>
-        <li><strong>Weakly informative priors</strong> (Normal(0, 0.1) for fixed effects, HalfNormal(0.05) for between-pitcher variance) that regularize without dominating the likelihood.</li>
-        <li><strong>94% HDI</strong> instead of 95% CI. The highest density interval is a more natural Bayesian summary and 94% is the ArviZ default for a reason.</li>
-        <li><strong>Stuff composite</strong> engineered as z-scored velocity + movement within pitch type, so a 95 mph fastball with elite vertical break is comparable across eras.</li>
-      </ul>
 
       <h4>Results</h4>
+      <ul>
+        <li><strong>The spread between pitchers is about 0.60 runs per 100 pitches.</strong> That is about 17 runs over a starter's season.</li>
+        <li><strong>It takes about 1,400 pitches</strong> to trust a pitcher's own number as much as the league's.</li>
+        <li><strong>Out of 803 pitchers, 25 are very likely better than average and 13 worse.</strong> Six of those 13 pitched for Colorado, and the model doesn't adjust for ballpark.</li>
+        <li><strong>The pitch-level regression didn't work.</strong> No effect I saved was clear of zero, and its simulated pitches don't look like real ones. The write-up says why.</li>
+      </ul>
       <p>
-        All chains converged (R-hat &lt; 1.01, zero divergences, ESS &gt; 400). Posterior predictive checks confirmed the model captures the data-generating process. Shrinkage plots show partial pooling working exactly as expected. I benchmarked against three ML baselines (Linear Regression, Random Forest, Gradient Boosting) and delivered a deep-dive on the 2026 LA Dodgers rotation with pitch location heatmaps and movement profiles.
-      </p>
-      <p>
-        The full codebase runs through a 42-test pytest suite with ruff linting and GitHub Actions CI across Python 3.10 and 3.11.
+        I checked the closed form against brute-force integration and simulated leagues where the truth is known. The tests and the app build run on GitHub Actions.
       </p>
 
       <a href="https://github.com/arios37/statcast-bayesian-pitch-model" target="_blank" class="github-link">
@@ -705,7 +700,7 @@ footer p {
       <span class="date">Jan 2026 &ndash; Feb 2026</span>
     </div>
     <p class="summary">
-      An automated SEC EDGAR pipeline that extracts live XBRL filings, transforms raw financial data, and generates a formula-driven 7-sheet Excel model with three-statement integration, DCF valuation, and sensitivity analysis.
+      A Python pipeline that turns Robinhood's SEC filings into a seven-sheet Excel model: three linked statements, a DCF, exit multiples and sensitivity tables. Every forecast cell is a live formula.
     </p>
     <div class="tag-row">
       <span class="tag">Python</span>
@@ -724,20 +719,24 @@ footer p {
 
       <h4>The Approach</h4>
       <p>
-        The pipeline pulls live filings for Robinhood Markets (HOOD), parses XBRL tags into structured data, and generates a 7-sheet Excel workbook with income statement, balance sheet, cash flow statement, COGS/gross profit modeling, operating leverage assumptions, NOL tax ramp scheduling, a draw-only revolver, and DCF valuation using Gordon Growth with mid-year convention.
+        The pipeline parses XBRL data for Robinhood Markets (HOOD), cleans it into quarterly statements, and writes the workbook. Then it recalculates the workbook, rebuilds the whole forecast in plain Python, and compares every cell.
       </p>
-      <p>
-        I then ran a full audit cycle: identified and fixed 17 findings across 4 priority tiers, validated 553 formulas, and built a SOX-style audit package with an 18-control matrix, testing workpapers (15/15 pass), and GAAP financial statements with flux analysis.
-      </p>
+
+      <h4>Results</h4>
+      <ul>
+        <li><strong>The base case DCF is $54.19 a share</strong> at year-end 2025, when the stock closed at $113.10. The bear case is $26.78 and the bull case is $96.45.</li>
+        <li><strong>Terminal value is 75% of it.</strong> Across 10% to 14% WACC and 2% to 4% growth, the answer runs from $42.34 to $77.82.</li>
+        <li><strong>The base case is running ahead of 2026 so far.</strong> The README shows it line by line against the first nine months.</li>
+      </ul>
 
       <h4>Key Technical Decisions</h4>
       <ul>
-        <li><strong>Three sensitivity tables</strong> isolating crypto volume, interest rate, and cost structure scenarios across segmented revenue forecasts.</li>
-        <li><strong>Formula-driven architecture</strong> so every cell traces back to source data or assumptions. No hardcoded numbers in output cells.</li>
-        <li><strong>CI/CD enforcement</strong> via ruff, mypy, and pytest on every commit through GitHub Actions.</li>
+        <li><strong>Securities loaned is not debt.</strong> It is collateral for customer stock, so it stays out of net debt.</li>
+        <li><strong>The balance check isn't a plug.</strong> Every forecast line has its own driver, and the sheet has to balance.</li>
+        <li><strong>The validator has to catch mistakes.</strong> The tests break the workbook 26 ways, and every one gets caught.</li>
       </ul>
 
-      <a href="https://github.com/arios37/hood-river-capital" target="_blank" class="github-link">
+      <a href="https://github.com/arios37/hood-financial-pipeline" target="_blank" class="github-link">
         <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         View Repository
       </a>
@@ -751,7 +750,7 @@ footer p {
       <span class="date">Sep 2023 &ndash; Dec 2023</span>
     </div>
     <p class="summary">
-      Spatial statistical analysis of vaccination patterns across 128 schools and 107 census tracts in Ventura County, integrating school records, census data, and geographic shapefiles.
+      A six-person research project on MMR vaccination in 128 public kindergartens across 107 census tracts in Ventura County, using school records and census data.
     </p>
     <div class="tag-row">
       <span class="tag">R</span>
@@ -766,7 +765,7 @@ footer p {
     <div class="writeup">
       <h4>The Approach</h4>
       <p>
-        Implemented Geographically Weighted Poisson Regression and spatial statistical methods (Moran's I, cluster analysis) to identify how socioeconomic factors correlate with vaccine hesitancy across demographic groups. Built interactive dashboards with leaflet, tmap, and Shiny for exploratory visualization.
+        We mapped vaccination rates by school, looked for clusters of unvaccinated kids, and ran a regression on each census variable one at a time. The average rate was 97.55%. Tracts with more bachelor's and doctoral degrees had more unvaccinated kindergartners. Income showed no clear link.
       </p>
 
       <a href="Vaccine_Hesitancy_Research_Paper.pdf" target="_blank" class="github-link">
@@ -783,7 +782,7 @@ footer p {
       <span class="date">Jan 2024 &ndash; May 2024</span>
     </div>
     <p class="summary">
-      Research on stochastic diffusion models applied to options pricing (regime-switching jump diffusion) and volatility forecasting using Markov-switching dynamics and Poisson jump processes.
+      How non-local diffusion shows up in economics, through two published models: technology spreading between economies, and option pricing when markets jump and switch regimes.
     </p>
     <div class="tag-row">
       <span class="tag">Stochastic Processes</span>
@@ -794,7 +793,7 @@ footer p {
     <div class="writeup">
       <h4>The Approach</h4>
       <p>
-        Explored applications of non-local diffusion operators to financial risk management and innovation diffusion. Presented findings at the CSUCI Student Research Convention and won 1st Place for the work's application of advanced mathematical frameworks to real economic modeling problems.
+        I worked through the math of both papers, compared local with non-local diffusion, and presented the poster at the CSUCI Student Research Convention. It won 1st Place.
       </p>
 
       <h4>Research Poster</h4>
@@ -824,10 +823,10 @@ footer p {
 
   <div class="about-content">
     <p>
-      I build quantitative models from raw data. My recent work includes a Bayesian hierarchical regression estimating the expected run value of every pitch in the 2025 MLB season. That project processes 700K+ pitches through a full pipeline from Statcast extraction to PyMC inference with posterior distributions, not point estimates. Before that, I built an automated SEC EDGAR pipeline in Python that pulls live XBRL filings and generates a formula-driven three-statement financial model with DCF valuation and sensitivity analysis.
+      I build quantitative models from raw data. My recent work includes a Bayesian hierarchical model of 709,144 MLB pitches that works out how much of each pitcher's results to believe. Before that, I built a Python pipeline that turns Robinhood's SEC filings into a three-statement Excel model with a DCF and sensitivity analysis.
     </p>
     <p>
-      My foundation is applied mathematics: probability, real analysis, differential equations, scientific computing. I've applied stochastic diffusion models to options pricing, implemented geographically weighted regression on spatial public health data, and competed in the Putnam Mathematical Competition. The thread across all of it is the same. Take messy, real-world problems and build rigorous frameworks that produce trustworthy answers.
+      My foundation is applied mathematics: probability, real analysis, differential equations, scientific computing. I've studied regime-switching jump diffusion for option pricing, mapped vaccination rates across a county with census data, and competed in the Putnam Mathematical Competition. The thread across all of it is the same. Take messy, real-world problems and build rigorous frameworks that produce trustworthy answers.
     </p>
     <p>
       I also bring 4+ years of operations leadership at Costco, where I supervised 50+ associates and made daily decisions from sales velocity data, inventory signals, and demand patterns. That experience taught me something quantitative training alone doesn't: how to translate analytical output into action under real constraints, with real people, on a real clock.
